@@ -85,6 +85,38 @@ config/
     └── hri.xml
 ```
 
+## インストール手順
+
+### ROS 1
+
+catkinワークスペースにリポジトリ内のrois_env_ros1のみをクローン，ビルドする．
+
+```bash
+cd ~/catkin_ws/src
+git clone -b main --single-branch --sparse https://github.com/rsdlab/common_hri.git
+git -C common_hri sparse-checkout set common_hri_ros1
+
+cd ~/catkin_ws
+catkin build common_hri_ros1
+source devel/setup.bash
+```
+
+### ROS 2
+
+colconワークスペースにリポジトリ内のrois_env_ros2のみをクローン，ビルドする．
+
+```bash
+cd ~/colcon_ws/src
+git clone -b main --single-branch --sparse https://github.com/rsdlab/common_hri.git
+git -C common_hri sparse-checkout set common_hri_ros2
+
+cd ~/colcon_ws
+colcon build --packages-select common_hri_ros2 --symlink-install
+source install/setup.bash
+```
+
+
+
 ## 注意事項
 
 - ROS1用とROS2用のパッケージは，それぞれ対応するROSワークスペースで使用する．
