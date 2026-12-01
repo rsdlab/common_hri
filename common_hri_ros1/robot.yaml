@@ -1,8 +1,5 @@
 Robot: AIREC
 Component:
-  - Person_Detection
-  - Person_Localization
-  - Person_Identification
   - Speech_Synthesis
   - Speech_Recognition
   - Move
