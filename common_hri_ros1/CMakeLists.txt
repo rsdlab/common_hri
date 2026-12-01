@@ -25,9 +25,6 @@ catkin_install_python(
     script/Leave.py
     script/Move.py
     script/Navigation.py
-    script/Person_Detection.py
-    script/Person_Identification.py
-    script/Person_Localization.py
     script/Speech_Recognition.py
     script/Speech_Synthesis.py
     script/Touch.py
