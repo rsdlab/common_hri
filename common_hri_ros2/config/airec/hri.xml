@@ -4,6 +4,7 @@
     <rois:HRIComponent>rois:HRIComponent:Speech_Synthesis</rois:HRIComponent>
     <rois:HRIComponent>rois:HRIComponent:Speech_Recognition</rois:HRIComponent>
     <rois:HRIComponent>rois:HRIComponent:Move</rois:HRIComponent>
+    <rois:HRIComponent>rois:HRIComponent:Touch</rois:HRIComponent>
     <rois:HRIComponent>rois:HRIComponent:Approach</rois:HRIComponent>
     <rois:HRIComponent>rois:HRIComponent:Leave</rois:HRIComponent>
 </rois:HRIEngineProfile>
