@@ -8,14 +8,8 @@ install(PROGRAMS
   script/Leave.py
   script/Move.py
   script/Navigation.py
-  script/Person_Detection.py
-  script/Person_Identification.py
-  script/Person_Localization.py
-  script/Pick.py
-  script/Place.py
   script/Speech_Recognition.py
   script/Speech_Synthesis.py
-  script/Touch.py
   script/Object_Grasping.py
   script/Object_Release.py
   script/Mainengine_ros2.py
