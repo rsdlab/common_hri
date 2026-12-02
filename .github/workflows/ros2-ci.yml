@@ -1,0 +1,119 @@
+# common_hri_ros2 パッケージの CI
+# ROS 2 Humble 環境で、依存パッケージ rois_env_ros2 と一緒にビルドできるかを確認する。
+name: ROS 2 CI
+
+# ---- 実行タイミング ----
+on:
+  # main ブランチへの push 時
+  push:
+    branches: [main]
+    # 以下のファイルが変更されたときだけ実行する
+    # (common_hri_ros1/ や README だけの変更では実行しない)
+    paths:
+      - "common_hri_ros2/**"
+      - ".github/workflows/ros2-ci.yml"
+      - ".github/scripts/**"
+  # main ブランチ向けの Pull Request 作成・更新時(条件は push と同じ)
+  pull_request:
+    branches: [main]
+    paths:
+      - "common_hri_ros2/**"
+      - ".github/workflows/ros2-ci.yml"
+      - ".github/scripts/**"
+  # GitHub の Actions タブから手動実行できるようにする
+  workflow_dispatch:
+
+# 同じブランチで新しい実行が始まったら、古い実行はキャンセルする
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build common_hri_ros2 (Humble)
+    # ビルドはコンテナ内で行うので、ホスト OS のバージョンは問わない
+    runs-on: ubuntu-latest
+    # ROS 2 Humble が入った公式 Docker イメージの中で全ステップを実行する
+    container:
+      image: ros:humble-ros-base-jammy
+    # run ステップの共通設定: bash を使い、colcon ワークスペース /ws で実行する
+    defaults:
+      run:
+        shell: bash
+        working-directory: /ws
+
+    steps:
+      # colcon ワークスペース(/ws/src)を作成する
+      # (/ws がまだ無いので、このステップだけ / で実行する)
+      - name: Prepare workspace
+        working-directory: /
+        run: mkdir -p /ws/src
+
+      # このリポジトリ(common_hri)を $GITHUB_WORKSPACE/common_hri に取得する
+      - name: Checkout common_hri
+        uses: actions/checkout@v7
+        with:
+          path: common_hri
+
+      # 依存パッケージ rois_env_ros2 を取得する
+      # common_hri_ros2 のスクリプトは rois_env_ros2 の msg / srv / action を使うが、
+      # rois_env_ros2 は apt で配布されていない(rosdep で入らない)ため、ソースを clone して一緒にビルドする。
+      - name: Checkout rois_env (dependency)
+        run: |
+          git clone --depth 1 --branch ros1-ros2 \
+            https://github.com/rsdlab/rois_env.git "$GITHUB_WORKSPACE/rois_env"
+
+      # ROS 2 パッケージのディレクトリだけをワークスペースにリンクする
+      # (common_hri_ros1 / rois_env_ros1 はビルド対象に含めない)
+      - name: Link packages into workspace
+        run: |
+          ln -s "$GITHUB_WORKSPACE/common_hri/common_hri_ros2" src/common_hri_ros2
+          ln -s "$GITHUB_WORKSPACE/rois_env/rois_env_ros2" src/rois_env_ros2
+
+      # package.xml に書かれた依存パッケージ(rclpy, cv_bridge, python3-pygame など)を rosdep でインストールする
+      # 依存の書き漏れや誤ったパッケージ名があればここで失敗する
+      - name: Install dependencies
+        run: |
+          apt-get update
+          # import チェック(Check imports)で使う静的解析ツール
+          apt-get install -y python3-pyflakes
+          rosdep update --rosdistro humble
+          rosdep install --from-paths src --ignore-src -y --rosdistro humble
+
+      # Python ファイルの構文エラーをチェックする
+      # (__pycache__ がソースに作られないよう、キャッシュは /tmp に出力する)
+      - name: Check Python syntax
+        env:
+          PYTHONPYCACHEPREFIX: /tmp/pycache
+        run: |
+          python3 -m py_compile \
+            src/common_hri_ros2/script/*.py \
+            src/common_hri_ros2/launch/*.py \
+            src/common_hri_ros2/mgr.py
+
+      # colcon でビルドする(依存関係に従って rois_env_ros2 → common_hri_ros2 の順)
+      # CMakeLists.txt に存在しないファイルが書かれているとここで失敗する
+      - name: Build
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --base-paths src --event-handlers console_cohesion+
+
+      # 各スクリプトを実際に import し、import している名前が実在するかを確認する
+      # (存在しない msg / srv / action 名、import * 経由で使う名前の誤り、package.xml の依存漏れを検出する)
+      # 詳細は .github/scripts/check_imports.py を参照
+      - name: Check imports
+        run: |
+          source install/setup.bash
+          python3 "$GITHUB_WORKSPACE/common_hri/.github/scripts/check_imports.py" src/common_hri_ros2/script/*.py
+
+      # script/ 内の全スクリプトが実行ファイルとしてインストールされたかを確認する
+      # (CMakeLists.txt の install(PROGRAMS ...) への追加漏れを検出する)
+      - name: Verify installed executables
+        run: |
+          source install/setup.bash
+          for f in src/common_hri_ros2/script/*.py; do
+            test -x "install/common_hri_ros2/lib/common_hri_ros2/$(basename "$f")" \
+              || { echo "::error::$(basename "$f") is not installed"; exit 1; }
+          done
+          # インストールされた実行ファイルの一覧をログに出す
+          ros2 pkg executables common_hri_ros2
