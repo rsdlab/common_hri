@@ -12,12 +12,14 @@ on:
     paths:
       - "common_hri_ros2/**"
       - ".github/workflows/ros2-ci.yml"
+      - ".github/scripts/**"
   # main ブランチ向けの Pull Request 作成・更新時(条件は push と同じ)
   pull_request:
     branches: [main]
     paths:
       - "common_hri_ros2/**"
       - ".github/workflows/ros2-ci.yml"
+      - ".github/scripts/**"
   # GitHub の Actions タブから手動実行できるようにする
   workflow_dispatch:
 
@@ -73,6 +75,8 @@ jobs:
       - name: Install dependencies
         run: |
           apt-get update
+          # import チェック(Check imports)で使う静的解析ツール
+          apt-get install -y python3-pyflakes
           rosdep update --rosdistro humble
           rosdep install --from-paths src --ignore-src -y --rosdistro humble
 
@@ -93,6 +97,14 @@ jobs:
         run: |
           source /opt/ros/humble/setup.bash
           colcon build --base-paths src --event-handlers console_cohesion+
+
+      # 各スクリプトを実際に import し、import している名前が実在するかを確認する
+      # (存在しない msg / srv / action 名、import * 経由で使う名前の誤り、package.xml の依存漏れを検出する)
+      # 詳細は .github/scripts/check_imports.py を参照
+      - name: Check imports
+        run: |
+          source install/setup.bash
+          python3 "$GITHUB_WORKSPACE/common_hri/.github/scripts/check_imports.py" src/common_hri_ros2/script/*.py
 
       # script/ 内の全スクリプトが実行ファイルとしてインストールされたかを確認する
       # (CMakeLists.txt の install(PROGRAMS ...) への追加漏れを検出する)
