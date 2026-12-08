@@ -110,7 +110,7 @@ git merge origin/main
 CI と同じ手順をローカルで実行し、すべて通ることを確認する。
 
 ```bash
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/humble/setup.bash
 colcon build
 source install/setup.bash
 colcon test
