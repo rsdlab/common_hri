@@ -37,6 +37,15 @@ from rois_env_ros2.msg import (
     NotifySpeechrec,
 )
 
+from pprint import pformat
+
+# パッケージ起動とPythonファイルの直接起動に対応する
+if __package__:
+    from . import profile_manager
+    from .condition_parser import select_components, select_engine, ConditionError
+else:
+    import profile_manager
+    from condition_parser import select_components, select_engine, ConditionError
 
 
 class EngineService(Node):
@@ -49,6 +58,10 @@ class EngineService(Node):
         self.component_ref: Optional[str] = None
 
         self.cb_group = ReentrantCallbackGroup()
+
+        # プロファイルの読み込みとログ出力
+        self.load_profiles()
+        self.log_profiles()
 
         # -------------------------------
         # Engine state / cached parameters
@@ -97,6 +110,11 @@ class EngineService(Node):
         )
         self.discon = self.create_service(
             SystemInterface, "/disconnect", self.disconnect,
+            callback_group=self.cb_group,
+        )
+        # 石崎
+        self.get_profile_srv = self.create_service(
+            GetProfile, "/get_profile", self.get_profile,
             callback_group=self.cb_group,
         )
         self.bind = self.create_service(
@@ -232,35 +250,101 @@ class EngineService(Node):
         finally:
             client.destroy()
 
-    def get_component(self):
-        """Read HRIComponent entries from installed hri.xml."""
+    # Profileの保存先を取得（石崎）
+    def _engine_profile_path(self):
+        # 既存の配置先を維持する
         try:
             package_share = get_package_share_directory("common_hri_ros2")
-            file_path = os.path.join(package_share, "hri.xml")
+            return os.path.join(package_share, "hri.xml")
         except Exception:
-            file_path = os.path.join(os.path.dirname(__file__), "hri.xml")
+            return os.path.join(os.path.dirname(__file__), "hri.xml")
 
-        tree = ET.parse(file_path)
-        root = tree.getroot()
+    # Engine ProfileとComponent Profileを読み込む（石崎）
+    def load_profiles(self):
+        engine_path = self._engine_profile_path()
+        component_directory = os.path.join(
+            os.path.dirname(engine_path),
+            "component_profiles"
+        )
 
-        namespaces = {
-            "rois": "http://example.com/r/rois",
-            "gml": "http://example.com/r/gml",
-        }
+        # Engine Profileの読み込み
+        self.engine_profile = profile_manager.load_engine_profile(engine_path)
 
-        components = []
-        for elem in root.findall("rois:HRIComponent", namespaces):
-            if elem.text is None:
-                continue
-            text = elem.text.strip()
-            # Preserve old behavior but also accept the actual urn-style text.
-            if "::" in text:
-                name = text.split("::")[-1]
-            else:
-                name = text.replace("rois:HRIComponent:", "")
-            components.append(name)
+        # 全Component Profileの読み込み
+        self.component_profiles = profile_manager.load_component_profiles(component_directory)
 
-        return components
+        # Engineに登録されたComponentの属性情報を取得
+        self.components_data = profile_manager.get_components_data(
+            self.engine_profile,
+            self.component_profiles
+        )
+
+    # 読み込んだProfileの一覧をログ出力する（石崎）
+    def log_profiles(self):
+
+        # Engine Profileの情報
+        engine_identifier = self.engine_profile.findtext("gml:identifier", namespaces=profile_manager.NS)
+        engine_name = self.engine_profile.findtext("gml:name", namespaces=profile_manager.NS)
+        self.get_logger().info(f"Engine Profile: {engine_name}")
+        self.get_logger().info(f"Engine Identifier: {engine_identifier}")
+
+        # 読み込んだ全Component Profileの識別子一覧
+        self.get_logger().info(
+            f"Loaded Component Profiles: "
+            f"{len(self.component_profiles)}"
+        )
+        for identifier in self.component_profiles:
+            self.get_logger().info(f"  {identifier}")
+
+        # Engineに登録されたComponentの詳細情報
+        self.get_logger().info(f"Engine Components: {len(self.components_data)}")
+
+        for component in self.components_data:
+            self.get_logger().info(
+                "\n" + pformat(
+                    component,
+                    sort_dicts=False,
+                    width=100
+                )
+            )
+
+        self.get_logger().info(
+            "All Profiles loaded successfully."
+        )
+
+    # Engineに登録されたComponent名の一覧を取得（石崎）
+    def get_component(self):
+        return [component["Name"] for component in self.components_data]
+    
+    # def get_component(self):
+    #     """Read HRIComponent entries from installed hri.xml."""
+    #     try:
+    #         package_share = get_package_share_directory("common_hri_ros2")
+    #         file_path = os.path.join(package_share, "hri.xml")
+    #     except Exception:
+    #         file_path = os.path.join(os.path.dirname(__file__), "hri.xml")
+
+    #     tree = ET.parse(file_path)
+    #     root = tree.getroot()
+
+    #     namespaces = {
+    #         "rois": "http://example.com/r/rois",
+    #         "gml": "http://example.com/r/gml",
+    #     }
+
+    #     components = []
+    #     for elem in root.findall("rois:HRIComponent", namespaces):
+    #         if elem.text is None:
+    #             continue
+    #         text = elem.text.strip()
+    #         # Preserve old behavior but also accept the actual urn-style text.
+    #         if "::" in text:
+    #             name = text.split("::")[-1]
+    #         else:
+    #             name = text.replace("rois:HRIComponent:", "")
+    #         components.append(name)
+
+    #     return components
 
     def _destroy_dynamic_parameter_services(self):
         if self.parameter_get_service is not None:
@@ -310,6 +394,54 @@ class EngineService(Node):
             self._response_code(response, "ERROR")
         return response
 
+    # 石崎
+    def get_profile(self, request, response):
+        # 接続状態を確認する
+        response.profile = ""
+        if not self.ENGINE_RECEIVABLE:
+            self._response_code(response, "ERROR")
+            return response
+
+        # 条件にあうEngineProfileを取得
+        try:
+            # 条件を満たすEngineを選択
+            selected_engine = select_engine(
+                request.condition,
+                self.engine_profile,
+                self.components_data
+            )
+            # 条件に一致するEngineが存在しない場合
+            if selected_engine is None:
+                self.get_logger().warning("条件に一致するEngineが存在しません")
+                self._response_code(response, "ERROR")
+                return response
+
+            # 条件に一致したEngineの識別子を取得
+            engine_identifier = selected_engine.findtext(
+                "gml:identifier",
+                namespaces=profile_manager.NS
+            )
+            self.get_logger().info(f"Selected Engine: {engine_identifier}")
+
+            # Engine Profile全体を文字列に変換
+            response.profile = ET.tostring(
+                selected_engine,
+                encoding="unicode"
+            )
+            self.get_logger().info("\n" + response.profile)
+
+            self._response_code(response, "OK")
+
+        except ConditionError as exc:
+            self.get_logger().warning(f"Invalid condition: {exc}")
+            self._response_code(response, "BAD_PARAMETER")
+
+        except Exception as exc:
+            self.get_logger().error(f"get_profile failed: {exc}")
+            self._response_code(response, "ERROR")
+
+        return response
+    
     # ================================================================
     # Command Interface: bind / release
     # ================================================================

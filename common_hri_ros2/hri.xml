@@ -1,12 +1,6 @@
-<rois:HRIEngineProfile xmlns:rois="http://example.com/r/rois" xmlns:gml="http://example.com/r/gml">
-    <gml:identifier>urn:x-rois:def:HRIEngine:hsr_hri</gml:identifier>
-    <gml:filename>Mainengine_ros2</gml:filename>
-    <rois:HRIComponent>rois:HRIComponent:Speech_Synthesis</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Speech_Recognition</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Object_Grasping</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Object_Release</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Move</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Touch</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Approach</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Leave</rois:HRIComponent>
-</rois:HRIEngineProfile>
+<rois:RoISEngineProfile xmlns:rois="http://example.com/r/rois" xmlns:gml="http://example.com/r/gml">
+    <gml:identifier>urn:x-rois:def:RoISEngine:rsdlab::hsr_hri</gml:identifier>
+    <gml:name>Mainengine_ros2</gml:name>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Move</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Approach</rois:RoISComponent>
+</rois:RoISEngineProfile>

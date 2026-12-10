@@ -1,0 +1,12 @@
+<rois:RoISEngineProfile xmlns:rois="http://example.com/r/rois" xmlns:gml="http://example.com/r/gml">
+    <gml:identifier>urn:x-rois:def:RoISEngine:rsdlab::hsr_hri</gml:identifier>
+    <gml:name>Mainengine_ros2</gml:name>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Speech_Synthesis</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Speech_Recognition</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Object_Grasping</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Object_Release</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Move</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Approach</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Touch</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Leave</rois:RoISComponent>
+</rois:RoISEngineProfile>
