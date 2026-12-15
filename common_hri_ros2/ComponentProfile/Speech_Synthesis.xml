@@ -1,0 +1,49 @@
+<rois:RoISComponentProfile>
+  <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::Speech_Synthesis</gml:identifier>
+  <gml:name>speech_synthesis</gml:name>
+  
+  <!-- ===== Command Message ===== -->
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="start"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="stop"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="suspend"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="resume"/>
+
+  <!-- ===== Query Message ===== -->
+  <rois:MessageProfile xsi:type="rois:QueryMessageProfileType" rois:name="component_status">
+    <rois:Results rois:name="status">
+      <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Component_Status"/>
+    </rois:Results>
+  </rois:MessageProfile>
+
+  <!-- ===== Parameter Profile ===== -->
+  <rois:ParameterProfile rois:name="speech_text" rois:description="Text to synthesize in plain text format">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::String"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="SSML_text" rois:description="Text to synthesize in W3C SSML format">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::String"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="volume" rois:description="Speech volume">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::UnlimitedNatural"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="language" rois:description="Speech language of an ISO 639-1 code">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::String"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="character" rois:description="Identifier of the voice character">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::RoIS_Identifier"/>
+  </rois:ParameterProfile>
+
+  <!-- ===== Parameter Profile (get only) ===== -->
+  <rois:ParameterProfile rois:name="synthesizable_languages" rois:description="Information about languages that can be synthesized">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Set&lt;String&gt;"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="synthesizable_characters" rois:description="Information about characters that can be synthesized">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Set&lt;RoIS_Identifier&gt;"/>
+  </rois:ParameterProfile>
+
+
+</rois:RoISComponentProfile>

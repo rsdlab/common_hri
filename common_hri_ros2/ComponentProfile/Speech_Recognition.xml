@@ -1,0 +1,61 @@
+<rois:RoISComponentProfile>
+  <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::Speech_Recognition</gml:identifier>
+  <gml:name>speech_recognition</gml:name>
+  
+  <!-- ===== Command Message ===== -->
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="start"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="stop"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="suspend"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="resume"/>
+
+  <!-- ===== Query Message ===== -->
+  <rois:MessageProfile xsi:type="rois:QueryMessageProfileType" rois:name="component_status">
+    <rois:Results rois:name="status">
+      <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Component_Status"/>
+    </rois:Results>
+  </rois:MessageProfile>
+
+
+  <!-- ===== Event Message ===== -->
+  <rois:MessageProfile xsi:type="rois:EventMessageProfileType" rois:name="speech_recognized">
+    <rois:Results rois:name="timestamp">
+      <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::DateTime"/>
+    </rois:Results>
+
+    <rois:Results rois:name="recognized_text">
+      <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::List&lt;String&gt;"/>
+    </rois:Results>
+  </rois:MessageProfile>
+
+  <rois:MessageProfile xsi:type="rois:EventMessageProfileType" rois:name="speech_input_started">
+    <rois:Results rois:name="timestamp">
+      <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::DateTime"/>
+    </rois:Results>
+  </rois:MessageProfile>
+
+  <rois:MessageProfile xsi:type="rois:EventMessageProfileType" rois:name="speech_input_finished">
+    <rois:Results rois:name="timestamp">
+      <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::DateTime"/>
+    </rois:Results>
+  </rois:MessageProfile>
+
+  <!-- ===== Parameter Profile ===== -->
+  <rois:ParameterProfile rois:name="languages" rois:description="Specifies languages the speech recognizer will recognize.">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Set&lt;String&gt;"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="rule" rois:description="Specifies active rule in the grammar.">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::String"/>
+  </rois:ParameterProfile>
+
+  <!-- ===== Parameter Profile (get only) ===== -->
+  <rois:ParameterProfile rois:name="grammar" rois:description="Obtains grammar for the speech recognizer.">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::String"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="recognizable_languages" rois:description="Obtains languages the speech recognizer can recognize.">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Set&lt;String&gt;"/>
+  </rois:ParameterProfile>
+
+
+</rois:RoISComponentProfile>    

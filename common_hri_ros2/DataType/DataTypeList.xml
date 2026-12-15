@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<DataTypeList>
+
+  <!-- ===== Enumeration Data Type ===== -->
+  
+  <DataType id="urn:x-rois:def:DataType:rsdlab::Component_Status"
+            name="Component_Status"
+            kind="enumeration">
+
+    <Description>Status information of a RoIS component</Description>
+
+    <Enumeration value="UNINITIALIZED"/>
+    <Enumeration value="READY"/>
+    <Enumeration value="BUSY"/>
+    <Enumeration value="WARNING"/>
+    <Enumeration value="ERROR"/>
+
+  </DataType>
+
+
+  <!-- ===== Complex Data Type ===== -->
+
+  <DataType id="urn:x-rois:def:DataType:rsdlab::RoIS_Identifier"
+            name="RoIS_Identifier"
+            kind="complex"
+            derived_from="ISO19115::MD_Identifier">
+
+    <Description>Identifier of an instance with reference codebook information</Description>
+
+    <Attribute name="codebook_reference"
+               type="String"
+               required="false"/>
+
+    <Attribute name="version"
+               type="String"
+               required="false"/>
+
+  </DataType>
+
+
+  <!-- ===== External Data Type ===== -->
+
+  <DataType
+    id="urn:x-rois:def:DataType:rsdlab::RLSData"
+    name="RLSData"
+    kind="external">
+
+    <Description>Data defined by the RLS specification</Description>
+
+    <ExternalType ref="RLS::Data"/>
+
+  </DataType>
+
+
+  <!-- ===== Primitive Data Type ===== -->
+
+  <DataType id="urn:x-rois:def:DataType:rsdlab::String"
+            name="String"
+            kind="primitive">
+    <Description>Character string</Description>
+  </DataType>
+
+  <DataType id="urn:x-rois:def:DataType:rsdlab::Integer"
+            name="Integer"
+            kind="primitive">
+    <Description>Integer number</Description>
+  </DataType>
+  
+  <DataType id="urn:x-rois:def:DataType:rsdlab::Real"
+            name="Real"
+            kind="primitive">
+    <Description>Real number</Description>
+  </DataType>
+
+  <DataType id="urn:x-rois:def:DataType:rsdlab::UnlimitedNatural"
+            name="UnlimitedNatural"
+            kind="primitive">
+    <Description>Non-negative integer or unlimited value</Description>
+  </DataType>
+
+  <DataType id="urn:x-rois:def:DataType:rsdlab::DateTime"
+            name="DateTime"
+            kind="primitive">
+    <Description>Date and time represented in ISO 8601 format</Description>
+  </DataType>
+
+  <!-- ===== Set Data Type ===== -->
+
+  <DataType id="urn:x-rois:def:DataType:rsdlab::Set&lt;String&gt;"
+            name="Set&lt;String&gt;"
+            kind="set">
+    <Description>Set of character strings</Description>
+
+    <ElementType ref="urn:x-rois:def:DataType:rsdlab::String"/>
+
+  </DataType>
+
+
+  <DataType id="urn:x-rois:def:DataType:rsdlab::Set&lt;RoIS_Identifier&gt;"
+            name="Set&lt;RoIS_Identifier&gt;"
+            kind="set">
+    <Description>Set of RoIS identifiers</Description>
+
+    <ElementType ref="urn:x-rois:def:DataType:rsdlab::RoIS_Identifier"/>
+
+  </DataType>
+
+  <!-- ===== List Data Type ===== -->
+
+  <DataType id="urn:x-rois:def:DataType:rsdlab::List&lt;Integer&gt;"
+            name="List&lt;Integer&gt;"
+            kind="list">
+    <Description>Ordered list of integer numbers</Description>
+
+    <ElementType ref="urn:x-rois:def:DataType:rsdlab::Integer"/>
+
+  </DataType>
+
+  <DataType id="urn:x-rois:def:DataType:rsdlab::List&lt;String&gt;"
+            name="List&lt;String&gt;"
+            kind="list">
+    <Description>Ordered list of character strings</Description>
+
+    <ElementType ref="urn:x-rois:def:DataType:rsdlab::String"/>
+
+  </DataType>
+
+  <DataType id="urn:x-rois:def:DataType:rsdlab::RLSDataList"
+            name="RLSDataList"
+            kind="list">
+    <Description>Ordered list of RLS Data</Description>
+
+    <ElementType ref="urn:x-rois:def:DataType:rsdlab::RLSData"/>
+
+  </DataType>
+
+
+</DataTypeList>
