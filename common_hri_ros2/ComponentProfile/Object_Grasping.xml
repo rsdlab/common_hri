@@ -1,0 +1,28 @@
+<rois:RoISComponentProfile>
+  <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::ObjectGrasping</gml:identifier>
+  <gml:name>object_grasping</gml:name>
+  
+  <!-- ===== Command Message ===== -->
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="start"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="stop"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="suspend"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="resume"/>
+
+  <!-- ===== Query Message ===== -->
+  <rois:MessageProfile xsi:type="rois:QueryMessageProfileType" rois:name="component_status">
+    <rois:Results rois:name="status">
+      <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Component_Status"/>
+    </rois:Results>
+  </rois:MessageProfile>
+
+  <!-- ===== Parameter Profile ===== -->
+  <rois:ParameterProfile rois:name="object_id" rois:description="Identifier of the object to grasp">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::RoIS_Identifier"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="grasp_force" rois:description="Required force to hold the object in newtons">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Real"/>
+  </rois:ParameterProfile>
+
+
+</rois:RoISComponentProfile>

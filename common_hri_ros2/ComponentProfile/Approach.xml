@@ -1,0 +1,28 @@
+<rois:RoISComponentProfile>
+  <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::Approach</gml:identifier>
+  <gml:name>approach</gml:name>
+  
+  <!-- ===== Command Message ===== -->
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="start"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="stop"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="suspend"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="resume"/>
+
+  <!-- ===== Query Message ===== -->
+  <rois:MessageProfile xsi:type="rois:QueryMessageProfileType" rois:name="component_status">
+    <rois:Results rois:name="status">
+      <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Component_Status"/>
+    </rois:Results>
+  </rois:MessageProfile>
+
+  <!-- ===== Parameter Profile ===== -->
+  <rois:ParameterProfile rois:name="action_target" rois:description="Part of the robot structure which the action is performed.">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::UnlimitedNatural"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="target_pose" rois:description="Target pose of the action.">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::RLSData"/>
+  </rois:ParameterProfile>
+
+
+</rois:RoISComponentProfile>    

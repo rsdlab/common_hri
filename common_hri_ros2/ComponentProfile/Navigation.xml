@@ -1,0 +1,32 @@
+<rois:RoISComponentProfile>
+  <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::Navigation</gml:identifier>
+  <gml:name>navigation</gml:name>
+  
+  <!-- ===== Command Message ===== -->
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="start"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="stop"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="suspend"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="resume"/>
+
+  <!-- ===== Query Message ===== -->
+  <rois:MessageProfile xsi:type="rois:QueryMessageProfileType" rois:name="component_status">
+    <rois:Results rois:name="status">
+      <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Component_Status"/>
+    </rois:Results>
+  </rois:MessageProfile>
+
+  <!-- ===== Parameter Profile ===== -->
+  <rois:ParameterProfile rois:name="target_position" rois:description="Ordered list of target positions">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::RLSDataList"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="time_limit" rois:description="Time limit for determining whether it is impossible to continue navigation, in milliseconds">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::UnlimitedNatural"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="routing_policy" rois:description="Policy for determining the navigation route">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::String"/>
+  </rois:ParameterProfile>
+
+
+</rois:RoISComponentProfile>    
