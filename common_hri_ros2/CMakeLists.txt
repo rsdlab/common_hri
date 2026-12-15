@@ -10,6 +10,7 @@ install(PROGRAMS
   script/Navigation.py
   script/Speech_Recognition.py
   script/Speech_Synthesis.py
+  script/Touch.py
   script/Object_Grasping.py
   script/Object_Release.py
   script/Mainengine_ros2.py
