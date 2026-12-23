@@ -7,7 +7,12 @@
 """
 from pathlib import Path
 import xml.etree.ElementTree as ET
+import sys
 
+# 同一ディレクトリ内の共通モジュールを読み込む
+script_dir = str(Path(__file__).resolve().parent)
+if script_dir not in sys.path:
+    sys.path.insert(0, script_dir)
 from condition_generator import ConditionError, validate_condition
 
 # 名前空間

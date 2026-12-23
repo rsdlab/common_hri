@@ -15,6 +15,8 @@ install(PROGRAMS
   script/Object_Release.py
   script/Mainengine_ros2.py
   script/profile_manager.py
+  script/condition_generator.py
+  script/condition_properties.py
   script/condition_parser.py
   DESTINATION lib/${PROJECT_NAME}
 )

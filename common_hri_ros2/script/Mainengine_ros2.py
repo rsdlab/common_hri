@@ -15,6 +15,8 @@ import os
 import yaml
 import time
 import xml.etree.ElementTree as ET
+import sys
+from pathlib import Path
 from typing import Optional
 
 import rclpy
@@ -24,6 +26,7 @@ from rclpy.action import ActionClient
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
+from pprint import pformat
 
 from rois_env_ros2.action import Execute as ExecuteAction
 from rois_env_ros2.srv import *
@@ -37,7 +40,9 @@ from rois_env_ros2.msg import (
     NotifySpeechrec,
 )
 
-from pprint import pformat
+script_dir = str(Path(__file__).resolve().parent)
+if script_dir not in sys.path:
+    sys.path.insert(0, script_dir)
 
 # パッケージ起動とPythonファイルの直接起動に対応する
 if __package__:

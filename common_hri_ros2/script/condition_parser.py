@@ -4,9 +4,14 @@
 import math
 import operator
 import re
+import sys
+from pathlib import Path
 from datetime import datetime, timezone
 from copy import deepcopy
 import xml.etree.ElementTree as ET
+script_dir = str(Path(__file__).resolve().parent)
+if script_dir not in sys.path:
+    sys.path.insert(0, script_dir)
 from condition_generator import (
     ConditionError, FES_NS, UNR_NS, GML_NS, FW_NS, LOGICAL, SPATIAL,
     TEMPORAL, RESULT_TYPES, EVENT_TYPES, _predicate, _geometry, _time,

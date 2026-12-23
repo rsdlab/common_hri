@@ -29,16 +29,21 @@ from condition_parser import parse_query
 def load_service_app():
     """同じワークスペース内のService Appソースを読み込む。"""
     for workspace in PACKAGE_DIR.parents:
-        repo = workspace / "src" / "rois_env" / "rois_env_ros2"
-        if repo.is_dir():
-            matches = sorted(repo.rglob("service_app_ros2.py"))
-            if len(matches) != 1:
-                raise RuntimeError(f"service_app_ros2.py を一意に特定できません: {matches}")
-            spec = importlib.util.spec_from_file_location("service_app_under_test", matches[0])
+        path = (
+            workspace / "src" / "rois_env" / "rois_env_ros2"
+            / "script" / "service_app_ros2.py"
+        )
+        if path.is_file():
+            spec = importlib.util.spec_from_file_location(
+                "service_app_under_test", path
+            )
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             return module
-    raise RuntimeError("同じcolconワークスペースの src/rois_env/rois_env_ros2 が必要です")
+
+    raise RuntimeError(
+        "同じcolconワークスペースにservice_app_ros2.pyが必要です"
+    )
 
 
 BASE = "urn:x-rois:def:RoISComponent:rsdlab::"
