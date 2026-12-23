@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<rois:RoISComponentProfile
+    xmlns:rois="http://example.com/r/rois"
+    xmlns:gml="http://example.com/r/gml"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+    <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::Approach</gml:identifier>
+    <gml:name>Approach</gml:name>
+
+    <!-- ===== Command Message ===== -->
+    <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="start" />
+    <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="stop" />
+    <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="suspend" />
+    <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="resume" />
+
+    <!-- ===== Query Message ===== -->
+    <rois:MessageProfile xsi:type="rois:QueryMessageProfileType" rois:name="component_status">
+        <rois:Results rois:name="status">
+            <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Component_Status" />
+        </rois:Results>
+    </rois:MessageProfile>
+
+    <!-- ===== Parameter ===== -->
+    <rois:ParameterProfile rois:name="approach_command" rois:description="接近動作の指定">
+        <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::String" />
+    </rois:ParameterProfile>
+
+</rois:RoISComponentProfile>

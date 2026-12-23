@@ -15,6 +15,8 @@ import os
 import yaml
 import time
 import xml.etree.ElementTree as ET
+import sys
+from pathlib import Path
 from typing import Optional
 
 import rclpy
@@ -24,6 +26,7 @@ from rclpy.action import ActionClient
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
+from pprint import pformat
 
 from rois_env_ros2.action import Execute as ExecuteAction
 from rois_env_ros2.srv import *
@@ -37,6 +40,17 @@ from rois_env_ros2.msg import (
     NotifySpeechrec,
 )
 
+script_dir = str(Path(__file__).resolve().parent)
+if script_dir not in sys.path:
+    sys.path.insert(0, script_dir)
+
+# パッケージ起動とPythonファイルの直接起動に対応する
+if __package__:
+    from . import profile_manager
+    from .condition_parser import select_components, select_engine, parse_query, ConditionError
+else:
+    import profile_manager
+    from condition_parser import select_components, select_engine, parse_query, ConditionError
 
 
 class EngineService(Node):
@@ -49,6 +63,10 @@ class EngineService(Node):
         self.component_ref: Optional[str] = None
 
         self.cb_group = ReentrantCallbackGroup()
+
+        # プロファイルの読み込みとログ出力
+        self.load_profiles()
+        self.log_profiles()
 
         # -------------------------------
         # Engine state / cached parameters
@@ -97,6 +115,10 @@ class EngineService(Node):
         )
         self.discon = self.create_service(
             SystemInterface, "/disconnect", self.disconnect,
+            callback_group=self.cb_group,
+        )
+        self.get_profile_srv = self.create_service(
+            GetProfile, "/get_profile", self.get_profile,
             callback_group=self.cb_group,
         )
         self.bind = self.create_service(
@@ -232,35 +254,72 @@ class EngineService(Node):
         finally:
             client.destroy()
 
-    def get_component(self):
-        """Read HRIComponent entries from installed hri.xml."""
+    # Profileの保存先を取得
+    def _engine_profile_path(self):
+        # 既存の配置先を維持する
         try:
             package_share = get_package_share_directory("common_hri_ros2")
-            file_path = os.path.join(package_share, "hri.xml")
+            return os.path.join(package_share, "hri.xml")
         except Exception:
-            file_path = os.path.join(os.path.dirname(__file__), "hri.xml")
+            return os.path.join(os.path.dirname(__file__), "hri.xml")
 
-        tree = ET.parse(file_path)
-        root = tree.getroot()
+    # Engine ProfileとComponent Profileを読み込む
+    def load_profiles(self):
+        engine_path = self._engine_profile_path()
+        component_directory = os.path.join(
+            os.path.dirname(engine_path),
+            "component_profiles"
+        )
 
-        namespaces = {
-            "rois": "http://example.com/r/rois",
-            "gml": "http://example.com/r/gml",
-        }
+        # Engine Profileの読み込み
+        self.engine_profile = profile_manager.load_engine_profile(engine_path)
 
-        components = []
-        for elem in root.findall("rois:HRIComponent", namespaces):
-            if elem.text is None:
-                continue
-            text = elem.text.strip()
-            # Preserve old behavior but also accept the actual urn-style text.
-            if "::" in text:
-                name = text.split("::")[-1]
-            else:
-                name = text.replace("rois:HRIComponent:", "")
-            components.append(name)
+        # 全Component Profileの読み込み
+        self.component_profiles = profile_manager.load_component_profiles(component_directory)
 
-        return components
+        # Engineに登録されたComponentの属性情報を取得
+        self.components_data = profile_manager.get_components_data(
+            self.engine_profile,
+            self.component_profiles
+        )
+
+    # 読み込んだProfileの一覧をログ出力する
+    def log_profiles(self):
+
+        # Engine Profileの情報
+        engine_identifier = self.engine_profile.findtext("gml:identifier", namespaces=profile_manager.NS)
+        engine_name = self.engine_profile.findtext("gml:name", namespaces=profile_manager.NS)
+        self.get_logger().info(f"Engine Profile: {engine_name}")
+        self.get_logger().info(f"Engine Identifier: {engine_identifier}")
+
+        # 読み込んだ全Component Profileの識別子一覧
+        self.get_logger().info(
+            f"Loaded Component Profiles: "
+            f"{len(self.component_profiles)}"
+        )
+        for identifier in self.component_profiles:
+            self.get_logger().info(f"  {identifier}")
+
+        # Engineに登録されたComponentの詳細情報
+        self.get_logger().info(f"Engine Components: {len(self.components_data)}")
+
+        for component in self.components_data:
+            self.get_logger().info(
+                "\n" + pformat(
+                    component,
+                    sort_dicts=False,
+                    width=100
+                )
+            )
+
+        self.get_logger().info(
+            "All Profiles loaded successfully."
+        )
+
+    # Engineに登録されたComponent名の一覧を取得
+    def get_component(self):
+        return [component["Name"] for component in self.components_data]
+
 
     def _destroy_dynamic_parameter_services(self):
         if self.parameter_get_service is not None:
@@ -310,6 +369,117 @@ class EngineService(Node):
             self._response_code(response, "ERROR")
         return response
 
+    # ComponentConditionのSelectionにStatusが含まれるか確認
+    @staticmethod
+    def _condition_uses_status(condition):
+        if condition is None:
+            return False
+
+        if condition.get("property") == "Status":
+            return True
+
+        if EngineService._condition_uses_status(condition.get("selection")):
+            return True
+
+        return any(
+            EngineService._condition_uses_status(child)
+            for child in condition.get("components", []) + condition.get("conditions", [])
+        )
+
+    # get_profileの評価に必要なコンポーネント情報を用意
+    def _get_profile_components_data(self, parsed):
+        # 解析済みの条件にStatusが必要な場合だけ実行時情報を取得する
+        if not self._condition_uses_status(parsed):
+            return self.components_data
+
+        # 不正なget_profile条件で状態取得サービスを呼び出さない
+        pending = [parsed]
+        while pending:
+            node = pending.pop()
+            if node["kind"] not in (
+                "ComponentCondition", "ComponentGroupCondition", "ComponentSet"
+            ):
+                raise ConditionError("コンポーネント検索用の条件ではありません")
+            if node["projection"] or node["sorting"]:
+                raise ConditionError("get_profileではProjection/Sortingを指定できません")
+            if node["kind"] == "ComponentGroupCondition" and node["selection"] is not None:
+                raise ConditionError("グループの条件評価にはgroup_dataが必要です")
+            pending.extend(node.get("components", []) + node.get("conditions", []))
+
+        # 起動時に取得した情報を上書きせず、呼び出しごとに状態を取得する
+        components_data = []
+        for component in self.components_data:
+            component_data = dict(component)
+            component_name = component_data["Name"]
+            try:
+                result = self.component_status(component_name)
+                status = getattr(result, "status", None)
+                if not isinstance(status, str) or not status.strip():
+                    raise RuntimeError("有効なstatusが返却されませんでした")
+            except Exception as exc:
+                raise RuntimeError(
+                    f"Component status取得失敗: {component_name}: {exc}"
+                ) from exc
+
+            component_data["Status"] = status
+            components_data.append(component_data)
+
+        return components_data
+
+
+    def get_profile(self, request, response):
+        # 接続状態を確認する
+        response.profile = ""
+        if not self.ENGINE_RECEIVABLE:
+            self._response_code(response, "ERROR")
+            return response
+
+        # 条件にあうEngineProfileを取得
+        try:
+            # Condition XMLを解析
+            condition = parse_query(request.condition)
+
+            # 条件の評価に必要な情報を用意
+            components_data = self._get_profile_components_data(condition)
+
+            # 解析済みの条件を満たすEngineを選択
+            selected_engine = select_engine(
+                condition,
+                self.engine_profile,
+                components_data
+            )
+            # 条件に一致するEngineが存在しない場合
+            if selected_engine is None:
+                self.get_logger().warning("条件に一致するEngineが存在しません")
+                self._response_code(response, "ERROR")
+                return response
+
+            # 条件に一致したEngineの識別子を取得
+            engine_identifier = selected_engine.findtext(
+                "gml:identifier",
+                namespaces=profile_manager.NS
+            )
+            self.get_logger().info(f"Selected Engine: {engine_identifier}")
+
+            # Engine Profile全体を文字列に変換
+            response.profile = ET.tostring(
+                selected_engine,
+                encoding="unicode"
+            )
+            self.get_logger().info("\n" + response.profile)
+
+            self._response_code(response, "OK")
+
+        except ConditionError as exc:
+            self.get_logger().warning(f"Invalid condition: {exc}")
+            self._response_code(response, "BAD_PARAMETER")
+
+        except Exception as exc:
+            self.get_logger().error(f"get_profile failed: {exc}")
+            self._response_code(response, "ERROR")
+
+        return response
+    
     # ================================================================
     # Command Interface: bind / release
     # ================================================================
