@@ -1,5 +1,5 @@
 <rois:RoISComponentProfile>
-  <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::Object_Release</gml:identifier>
+  <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::ObjectRelease</gml:identifier>
   <gml:name>object_release</gml:name>
 
   <!-- ===== Command Message ===== -->

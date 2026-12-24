@@ -1,5 +1,5 @@
 <rois:RoISComponentProfile>
-  <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::Speech_Synthesis</gml:identifier>
+  <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::SpeechSynthesis</gml:identifier>
   <gml:name>speech_synthesis</gml:name>
   
   <!-- ===== Command Message ===== -->
