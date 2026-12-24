@@ -1,0 +1,25 @@
+<rois:RoISComponentProfile>
+  <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::ObjectRelease</gml:identifier>
+  <gml:name>object_release</gml:name>
+
+  <!-- ===== Command Message ===== -->
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="start"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="stop"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="suspend"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="resume"/>
+
+  <!-- ===== Query Message ===== -->
+  <rois:MessageProfile xsi:type="rois:QueryMessageProfileType" rois:name="component_status">
+    <rois:Results rois:name="status">
+      <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Component_Status"/>
+    </rois:Results>
+  </rois:MessageProfile>
+
+
+  <!-- ===== Parameter Profile ===== -->
+  <rois:ParameterProfile rois:name="object_id" rois:description="Identifier of the object to release">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::RoIS_Identifier"/>
+  </rois:ParameterProfile>
+
+
+</rois:RoISComponentProfile>    
