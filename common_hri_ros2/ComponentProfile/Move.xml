@@ -1,0 +1,32 @@
+<rois:RoISComponentProfile>
+  <gml:identifier>urn:x-rois:def:RoISComponent:rsdlab::Move</gml:identifier>
+  <gml:name>move</gml:name>
+  
+  <!-- ===== Command Message ===== -->
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="start"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="stop"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="suspend"/>
+  <rois:MessageProfile xsi:type="rois:CommandMessageProfileType" rois:name="resume"/>
+
+  <!-- ===== Query Message ===== -->
+  <rois:MessageProfile xsi:type="rois:QueryMessageProfileType" rois:name="component_status">
+    <rois:Results rois:name="status">
+      <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::Component_Status"/>
+    </rois:Results>
+  </rois:MessageProfile>
+
+  <!-- ===== Parameter Profile ===== -->
+  <rois:ParameterProfile rois:name="line" rois:description="Distance and orientation for specifying the line.">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::List&lt;Integer&gt;"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="curve" rois:description="Radius and direction for specifying the curve.">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::List&lt;Integer&gt;"/>
+  </rois:ParameterProfile>
+
+  <rois:ParameterProfile rois:name="time" rois:description="Operating time for the motion.">
+    <rois:data_type_ref rois:code="urn:x-rois:def:DataType:rsdlab::UnlimitedNatural"/>
+  </rois:ParameterProfile>
+
+
+</rois:RoISComponentProfile>    
