@@ -268,7 +268,7 @@ class EngineService(Node):
         engine_path = self._engine_profile_path()
         component_directory = os.path.join(
             os.path.dirname(engine_path),
-            "component_profiles"
+            "profiles", "component_profiles"
         )
 
         # Engine Profileの読み込み

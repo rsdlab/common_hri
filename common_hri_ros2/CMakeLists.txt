@@ -31,7 +31,7 @@ install(FILES
 install(DIRECTORY
   yaml
   config
-  component_profiles
+  profiles
   DESTINATION share/${PROJECT_NAME}
 )
 

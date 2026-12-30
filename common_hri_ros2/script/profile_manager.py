@@ -4,8 +4,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 # 名前空間の定義
-ROIS_NS = "http://example.com/r/rois"
-GML_NS = "http://example.com/r/gml"
+ROIS_NS = "https://www.omg.org/RoIS/20260801"
+GML_NS = "http://www.opengis.net/gml/3.2"
 XSI_NS = "http://www.w3.org/2001/XMLSchema-instance"
 NS = {"rois": ROIS_NS, "gml": GML_NS, "xsi": XSI_NS}
 

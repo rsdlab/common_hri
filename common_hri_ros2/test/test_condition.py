@@ -21,7 +21,7 @@ from condition_generator import (
 from condition_properties import get_available_properties, validate_condition_properties
 
 NS = {"unr": UNR_NS, "fes": FES_NS, "fw": FW_NS, "gml": GML_NS}
-PROFILE_NS = "http://example.com/r/rois"
+PROFILE_NS = "https://www.omg.org/RoIS/20260801"
 XSI_NS = "http://www.w3.org/2001/XMLSchema-instance"
 TYPE_REF = "urn:x-rois:def:DataType:ATR::Integer"
 

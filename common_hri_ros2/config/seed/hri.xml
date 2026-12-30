@@ -1,11 +1,12 @@
-<rois:HRIEngineProfile xmlns:rois="http://example.com/r/rois" xmlns:gml="http://example.com/r/gml">
-    <gml:identifier>urn:x-rois:def:HRIEngine:seed_hri</gml:identifier>
+<rois:RoISEngineProfile xmlns:rois="https://www.omg.org/RoIS/20260801" xmlns:gml="http://www.opengis.net/gml/3.2">
+    <gml:identifier>urn:x-rois:def:RoISEngine:rsdlab::seed_hri</gml:identifier>
+    <gml:name>Mainengine_ros2</gml:name>
     <gml:filename>Mainengine_ros2</gml:filename>
-    <rois:HRIComponent>rois:HRIComponent:Speech_Synthesis</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Speech_Recognition</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Navigation</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Move</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Touch</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Approach</rois:HRIComponent>
-    <rois:HRIComponent>rois:HRIComponent:Leave</rois:HRIComponent>
-</rois:HRIEngineProfile>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Speech_Synthesis</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Speech_Recognition</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Navigation</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Move</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Touch</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Approach</rois:RoISComponent>
+    <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Leave</rois:RoISComponent>
+</rois:RoISEngineProfile>

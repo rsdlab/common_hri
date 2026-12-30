@@ -1,6 +1,7 @@
-<rois:RoISEngineProfile xmlns:rois="http://example.com/r/rois" xmlns:gml="http://example.com/r/gml">
+<rois:RoISEngineProfile xmlns:rois="https://www.omg.org/RoIS/20260801" xmlns:gml="http://www.opengis.net/gml/3.2">
     <gml:identifier>urn:x-rois:def:RoISEngine:rsdlab::hsr_hri</gml:identifier>
     <gml:name>Mainengine_ros2</gml:name>
+    <gml:filename>Mainengine_ros2</gml:filename>
     <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Move</rois:RoISComponent>
     <rois:RoISComponent>urn:x-rois:def:RoISComponent:rsdlab::Approach</rois:RoISComponent>
 </rois:RoISEngineProfile>
